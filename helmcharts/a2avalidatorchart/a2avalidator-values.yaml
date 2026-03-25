@@ -14,7 +14,6 @@ global:
   config:
     enable: true
     PORT: "10000"
-    SERVER_MODE: "###SERVER_MODE###"
     KEYCLOAK_BASE_URL: "###KEYCLOAK_BASE_URL###"
     KEYCLOAK_REALM: "###KEYCLOAK_REALM###"
     KEYCLOAK_CLIENT_ID: "###KEYCLOAK_CLIENT_ID###"

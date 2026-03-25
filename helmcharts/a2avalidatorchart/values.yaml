@@ -20,7 +20,6 @@ global:
   config:
     enable: true
     PORT: "10000"
-    SERVER_MODE: ""
     KEYCLOAK_BASE_URL: ""
     KEYCLOAK_REALM: ""
     KEYCLOAK_CLIENT_ID: ""
@@ -146,7 +145,6 @@ configmap:
   configmapContents:
     PORT: "{{- .Values.global.config.PORT }}"
     APP_URL: "http://{{ include \"common.fullname\" . }}.{{ default \"default\" .Release.Namespace }}.svc.cluster.local:{{ (index .Values.servicePorts 0).port }}"
-    SERVER_MODE: "{{- .Values.global.config.SERVER_MODE }}"
     KEYCLOAK_BASE_URL: "{{- .Values.global.config.KEYCLOAK_BASE_URL }}"
     KEYCLOAK_REALM: "{{- .Values.global.config.KEYCLOAK_REALM }}"
     KEYCLOAK_CLIENT_ID: "{{- .Values.global.config.KEYCLOAK_CLIENT_ID }}"
