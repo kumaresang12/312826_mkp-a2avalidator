@@ -18,17 +18,11 @@ if(os.path.exists(".env")):
 
 HOST = "0.0.0.0"
 PORT = int(os.getenv("PORT", "10000"))
-IS_PROD = os.getenv("SERVER_MODE", "development") == "production"
 
-PROXY_PATH = "/a2avalidator"
 AGENT_BASE_PATH = "/"
+AGENT_PUBLIC_URL = os.getenv("APP_URL")
 
-if IS_PROD:
-    AGENT_PUBLIC_URL = f"{os.getenv("APP_URL")}{PROXY_PATH}"
-else:
-    AGENT_PUBLIC_URL = f"http://localhost:{PORT}"
-
-def get_agent_card(host: str, port: int) -> AgentCard:
+def get_agent_card() -> AgentCard:
     capabilities = AgentCapabilities(streaming=True, pushNotifications=False)
 
     skill = AgentSkill(
@@ -67,7 +61,7 @@ def get_agent_card(host: str, port: int) -> AgentCard:
     )
 
 def build_server() -> FastAPI:
-    agent_card = get_agent_card(HOST, PORT)
+    agent_card = get_agent_card()
 
     executor = ValidatorAgentExecutor()
     handler = DefaultRequestHandler(

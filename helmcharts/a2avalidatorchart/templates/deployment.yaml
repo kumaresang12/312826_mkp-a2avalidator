@@ -45,17 +45,17 @@ spec:
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}
-          {{- if .Values.global.twostep.enabled }}
-          image: "{{ default .Values.global.a2avalidator.image }}"
-          {{- else }}
-          image: "{{ .Values.image.registry }}{{ default .Values.image.repository .Values.global.image.repository }}{{ .Values.image.name }}:{{ .Values.image.tag }}"
-          {{- end }}
-          imagePullPolicy: {{ .Values.image.pullPolicy }}  
+          image: "{{ default (printf "%s%s%s:%s" .Values.image.registry .Values.image.repository .Values.image.name .Values.image.tag) .Values.global.a2avalidator.image }}"
+          imagePullPolicy: {{ default "IfNotPresent" .Values.image.pullPolicy }}
           ports:
           {{- with .Values.Ports }}
               {{- toYaml . | nindent 10 }}
           {{- end }}
           env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
             {{- /*
              Mention the Mandatory Default ENV Values(Don't Remove the values added below)
             */}}
