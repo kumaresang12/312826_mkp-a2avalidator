@@ -1,9 +1,9 @@
 global:
   image:
     repository: ""
+  a2avalidator:
+    image: "aiindevops.azurecr.io/aiindevops/development/a2avalidator:sandbox-adodev-1.0.0"
   dns:
-    enabled: true
-  twostep:
     enabled: false
   tls:
     secret: "ingress-ssl-cert"
@@ -13,7 +13,7 @@ global:
   serveAshttps: ""
   config:
     enable: true
-    SERVER_MODE: "###SERVER_MODE###"
+    PORT: "10000"
     KEYCLOAK_BASE_URL: "###KEYCLOAK_BASE_URL###"
     KEYCLOAK_REALM: "###KEYCLOAK_REALM###"
     KEYCLOAK_CLIENT_ID: "###KEYCLOAK_CLIENT_ID###"
@@ -21,5 +21,3 @@ global:
     AZURE_API_VERSION: "###AZURE_OPENAI_API_VERSION###"
     LLM_CONFIG_API: "###LLM_CONFIG_API###"
     SCM_MCP_URL: "###SCM_MCP_URL###"
-  a2avalidator:
-    image: "###IMAGE###"

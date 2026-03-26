@@ -33,7 +33,7 @@ async def fetch_llm_config() -> LLMConfig:
     """
     Fetch LLM configuration from GraphQL API
     """
-    url = f"{os.getenv('APP_URL')}/{os.getenv('LLM_CONFIG_API')}"
+    url = os.getenv("LLM_CONFIG_API")
 
     query = """
     query LlmConfigs {

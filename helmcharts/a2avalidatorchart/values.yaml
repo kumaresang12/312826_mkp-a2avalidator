@@ -7,6 +7,8 @@
 global:
   image:
     repository: ""
+  a2avalidator:
+    image: ""
   dns:
     enabled: false
   tls:
@@ -17,7 +19,7 @@ global:
   serveAshttps: ""
   config:
     enable: true
-    SERVER_MODE: ""
+    PORT: "10000"
     KEYCLOAK_BASE_URL: ""
     KEYCLOAK_REALM: ""
     KEYCLOAK_CLIENT_ID: ""
@@ -30,12 +32,12 @@ deployment:
   # Annotations to add to deployment
   annotations: {}
   replicaCount: 1
-#aiindevops.azurecr.io/aiindevops/development/a2avalidator:v1.0.0
+#aiindevops.azurecr.io/aiindevops/development/a2avalidator:sandbox-adodev-1.0.0
 image:
-  registry: aiindevops.azurecr.io/aiindevops/
-  repository: development/
-  name: a2avalidator
-  tag: v1.0.0
+  registry: ""
+  repository: ""
+  name: ""
+  tag: ""
   pullPolicy: IfNotPresent
  # Overrides the image tag whose default is the chart appVersion.
 
@@ -141,8 +143,8 @@ configmap:
   configmapFromValues:
     enabled: true
   configmapContents:
-    APP_URL: "https://{{- .Values.global.ingress.host }}"
-    SERVER_MODE: "{{- .Values.global.config.SERVER_MODE }}"
+    PORT: "{{- .Values.global.config.PORT }}"
+    APP_URL: "http://{{ include \"common.fullname\" . }}.{{ default \"default\" .Release.Namespace }}.svc.cluster.local:{{ (index .Values.servicePorts 0).port }}"
     KEYCLOAK_BASE_URL: "{{- .Values.global.config.KEYCLOAK_BASE_URL }}"
     KEYCLOAK_REALM: "{{- .Values.global.config.KEYCLOAK_REALM }}"
     KEYCLOAK_CLIENT_ID: "{{- .Values.global.config.KEYCLOAK_CLIENT_ID }}"
@@ -183,7 +185,7 @@ servicePorts:
 ###########Ingress Values##############
 
 ingress:
-  enabled: true
+  enabled: false
   servicePort: 10000
   annotations:
     kubernetes.io/ingress.class: nginx
