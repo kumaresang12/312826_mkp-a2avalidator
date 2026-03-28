@@ -45,7 +45,7 @@ spec:
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ default (printf "%s%s%s:%s" .Values.image.registry .Values.image.repository .Values.image.name .Values.image.tag) .Values.global.a2avalidator.image }}"
+          image: "{{ .Values.global.a2avalidator.image }}"
           imagePullPolicy: {{ default "IfNotPresent" .Values.image.pullPolicy }}
           ports:
           {{- with .Values.Ports }}
