@@ -88,6 +88,5 @@ jobs:
       values_secrets: |-
         {
           "global.config.AZURE_API_VERSION": "${{ secrets.AZURE_API_VERSION }}",
-          "global.config.LLM_CONFIG_API": "${{ secrets.LLM_CONFIG_API }}",
           "global.config.SCM_MCP_URL": "${{ secrets.SCM_MCP_URL }}"
         }
