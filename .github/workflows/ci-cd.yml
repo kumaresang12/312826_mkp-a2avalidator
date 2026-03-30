@@ -80,6 +80,7 @@ jobs:
         KEYCLOAK_CLIENT_SECRET=/riai/marketplace/keycloak/backend_client_secret
         KEYCLOAK_REALM=/riai/keycloak/realm_name
         KEYCLOAK_BASE_URL=/riai/keycloak/external_url
+        HOST=/riai/environment/base_url
       ssm-fail-on-missing: true
 
     secrets:
