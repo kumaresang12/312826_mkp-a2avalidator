@@ -1,0 +1,46 @@
+FROM python:3.12
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+
+# -------------------------------
+# Working directory
+# -------------------------------
+WORKDIR /app
+
+# -------------------------------
+# Copy application files
+# -------------------------------
+COPY server.py /app/server.py
+COPY auth /app/auth
+COPY validator /app/validator
+COPY requirements.txt /app/requirements.txt
+
+# -------------------------------
+# System dependencies
+# -------------------------------
+RUN apt-get update -y \
+    && apt-get install -y git curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# -------------------------------
+# Python dependencies
+# -------------------------------
+RUN pip3 install --upgrade pip \
+    && pip3 install -U -r /app/requirements.txt
+
+# -------------------------------
+# Temp directory for repo cloning
+# -------------------------------
+RUN mkdir -p /tmp/repos
+
+# -------------------------------
+# Expose port
+# -------------------------------
+EXPOSE 10000
+
+# -------------------------------
+# Start A2A agent server
+# -------------------------------
+CMD ["python", "server.py"]

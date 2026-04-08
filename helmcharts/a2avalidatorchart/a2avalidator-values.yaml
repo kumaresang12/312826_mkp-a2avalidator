@@ -1,0 +1,13 @@
+global:
+  a2avalidator:
+    image: "###a2avalidator###"
+  config:
+    enable: true
+    PORT: "10000"
+    KEYCLOAK_BASE_URL: "###KEYCLOAK_BASE_URL###"
+    KEYCLOAK_REALM: "###KEYCLOAK_REALM###"
+    KEYCLOAK_CLIENT_ID: "###KEYCLOAK_CLIENT_ID###"
+    KEYCLOAK_CLIENT_SECRET: "###KEYCLOAK_CLIENT_SECRET###"
+    AZURE_API_VERSION: "###AZURE_OPENAI_API_VERSION###"
+    HOST: "###HOST###"
+    SCM_MCP_URL: "###SCM_MCP_URL###"

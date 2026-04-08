@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+**/*.pyc
+
+# IDE folders
+.vscode/
+**/.vscode/
+.vs/
+**/.vs/
+
+# Environment files
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+**/*.env
