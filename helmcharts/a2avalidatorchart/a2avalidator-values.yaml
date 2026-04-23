@@ -11,3 +11,4 @@ global:
     AZURE_API_VERSION: "###AZURE_OPENAI_API_VERSION###"
     HOST: "###HOST###"
     SCM_MCP_URL: "###SCM_MCP_URL###"
+    LLM_CONFIG_API: "###LLM_CONFIG_API###"
