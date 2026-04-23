@@ -54,15 +54,15 @@ async def fetch_llm_config() -> LLMConfig:
 
     llm = next(
         (
-            item
-            for item in reversed(data)
+            item for item in data
             if str(item.get("provider", "")).strip().lower() == "azure openai"
+            and str(item.get("agent_orchestrator_name", "")).strip().lower() == "neump"
         ),
         None,
     )
 
     if llm is None:
-        raise ValueError("No config found for provider: Azure OpenAI")
+        raise ValueError("No llm config found")
 
     return LLMConfig(
         provider=llm["provider"],
