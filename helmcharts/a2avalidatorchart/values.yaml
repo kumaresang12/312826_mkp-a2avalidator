@@ -140,7 +140,7 @@ configmap:
     KEYCLOAK_CLIENT_ID: "{{- .Values.global.config.KEYCLOAK_CLIENT_ID }}"
     KEYCLOAK_CLIENT_SECRET: "{{- .Values.global.config.KEYCLOAK_CLIENT_SECRET }}"
     AZURE_API_VERSION: "{{- .Values.global.config.AZURE_API_VERSION }}"
-    LLM_CONFIG_API: "{{- .Values.global.config.HOST }}/riai/marketplace-api/graphql"
+    LLM_CONFIG_API: "{{- .Values.global.config.LLM_CONFIG_API }}"
     SCM_MCP_URL: "{{- .Values.global.config.SCM_MCP_URL }}"
 
 #############RBAC Values###################
