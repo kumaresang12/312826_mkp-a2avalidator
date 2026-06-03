@@ -5,18 +5,10 @@
 #below are global variables declared in the same way for most of the tools
 
 global:
-  a2avalidator:
-    image: ""
-  config:
-    enable: true
-    PORT: "10000"
-    KEYCLOAK_BASE_URL: ""
-    KEYCLOAK_REALM: ""
-    KEYCLOAK_CLIENT_ID: ""
-    KEYCLOAK_CLIENT_SECRET: ""
-    AZURE_API_VERSION: ""
-    LLM_CONFIG_API: ""
-    SCM_MCP_URL: ""
+a2avalidator:
+  image: ""
+config: {}
+secrets: {}
 
 deployment:
   # Annotations to add to deployment
@@ -24,17 +16,14 @@ deployment:
   replicaCount: 1
 #aiindevops.azurecr.io/aiindevops/development/a2avalidator:sandbox-adodev-1.0.0
 image:
-  registry: ""
-  repository: ""
-  name: ""
-  tag: ""
-  pullPolicy: IfNotPresent
- # Overrides the image tag whose default is the chart appVersion.
+repository: ""
+tag: ""
+pullPolicy: Always
 
 api_base_path: "/a2avalidator(/|$)(.*)"
 
-imagePullSecrets:
-- name: regcred
+env: {}
+
 nameOverride: ""
 fullnameOverride: ""
 
@@ -131,17 +120,7 @@ configmap:
   # Annotations to add to the configmap
   annotations: {}
   configmapFromValues:
-    enabled: true
-  configmapContents:
-    PORT: "{{- .Values.global.config.PORT }}"
-    APP_URL: "http://{{ include \"common.fullname\" . }}.{{ default \"default\" .Release.Namespace }}.svc.cluster.local:{{ (index .Values.servicePorts 0).port }}"
-    KEYCLOAK_BASE_URL: "{{- .Values.global.config.KEYCLOAK_BASE_URL }}"
-    KEYCLOAK_REALM: "{{- .Values.global.config.KEYCLOAK_REALM }}"
-    KEYCLOAK_CLIENT_ID: "{{- .Values.global.config.KEYCLOAK_CLIENT_ID }}"
-    KEYCLOAK_CLIENT_SECRET: "{{- .Values.global.config.KEYCLOAK_CLIENT_SECRET }}"
-    AZURE_API_VERSION: "{{- .Values.global.config.AZURE_API_VERSION }}"
-    LLM_CONFIG_API: "{{- .Values.global.config.LLM_CONFIG_API }}"
-    SCM_MCP_URL: "{{- .Values.global.config.SCM_MCP_URL }}"
+    enabled: false
 
 #############RBAC Values###################
 
@@ -152,13 +131,9 @@ automountServiceAccountToken:
 ############HPA (HorizontalPodAutoscaler) Section##############
 
 hpa:
-  enabled: false
-  minReplicas: 1
-  maxReplicas: 10
-  # average total CPU usage per pod (1-100)
-  targetCPUUtilizationPercentage: 80
-  # average memory usage per pod (100Mi-1Gi)
-  # targetMemoryUtilizationPercentage: 80
+enabled: true
+minReplicas: 1
+maxReplicas: 5
 
 #####THE BELOW BLOCKS ARE FOR SERVICE.YAML FILES#####
 #Add the extra service ports from here or uncomment##
@@ -171,6 +146,18 @@ servicePorts:
     targetPort: 10000
     protocol: TCP
     name: "a2avalidator"
+
+livenessProbe:
+  enabled: true
+  path: /health
+  initialDelaySeconds: 30
+  periodSeconds: 20
+
+readinessProbe:
+  enabled: true
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 10
 
 ###########Ingress Values##############
 
