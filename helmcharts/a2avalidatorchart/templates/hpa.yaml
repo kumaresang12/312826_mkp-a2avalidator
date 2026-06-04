@@ -3,7 +3,6 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "common.fullname" . }}
-  namespace: marketplace
   labels:
     {{- include "common.labels" . | nindent 4 }}
 spec:
