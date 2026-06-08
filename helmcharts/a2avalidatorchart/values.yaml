@@ -5,10 +5,10 @@
 #below are global variables declared in the same way for most of the tools
 
 global:
-a2avalidator:
-  image: ""
-config: {}
-secrets: {}
+  a2avalidator:
+    image: ""
+  config: {}
+  secrets: {}
 
 deployment:
   # Annotations to add to deployment
@@ -16,9 +16,9 @@ deployment:
   replicaCount: 1
 #aiindevops.azurecr.io/aiindevops/development/a2avalidator:sandbox-adodev-1.0.0
 image:
-repository: ""
-tag: ""
-pullPolicy: Always
+  repository: ""
+  tag: ""
+  pullPolicy: Always
 
 api_base_path: "/a2avalidator(/|$)(.*)"
 
@@ -92,8 +92,8 @@ customVolumes:
 #############Generic Container Values############
 
 Ports:
-- containerPort: 10000
-  protocol: TCP
+  - containerPort: 10000
+    protocol: TCP
 
 #############Generic Pod Values###################
 
@@ -131,9 +131,9 @@ automountServiceAccountToken:
 ############HPA (HorizontalPodAutoscaler) Section##############
 
 hpa:
-enabled: true
-minReplicas: 1
-maxReplicas: 5
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
 
 #####THE BELOW BLOCKS ARE FOR SERVICE.YAML FILES#####
 #Add the extra service ports from here or uncomment##
