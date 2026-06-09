@@ -131,7 +131,7 @@ automountServiceAccountToken:
 ############HPA (HorizontalPodAutoscaler) Section##############
 
 hpa:
-  enabled: true
+  enabled: false
   minReplicas: 1
   maxReplicas: 5
 
