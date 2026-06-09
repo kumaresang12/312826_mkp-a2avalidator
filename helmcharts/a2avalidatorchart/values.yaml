@@ -56,7 +56,7 @@ initcontainersfields:
 ##########Container ENV Values derived from Configmaps and secrets#############
 
 configmapEnvFrom:
-  enabled: true
+  enabled: false
 configmapEnvFromField:
   - configMapName: a2avalidator-env
 
