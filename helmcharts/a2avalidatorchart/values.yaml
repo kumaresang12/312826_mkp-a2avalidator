@@ -141,6 +141,9 @@ hpa:
 service:
   type: ClusterIP
 
+secrets:
+  enabled: false
+
 servicePorts:
   - port: 10000
     targetPort: 10000
