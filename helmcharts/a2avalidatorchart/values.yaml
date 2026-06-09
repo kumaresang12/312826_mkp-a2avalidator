@@ -150,13 +150,13 @@ servicePorts:
     name: "a2avalidator"
 
 livenessProbe:
-  enabled: true
+  enabled: false
   path: /health
   initialDelaySeconds: 30
   periodSeconds: 20
 
 readinessProbe:
-  enabled: true
+  enabled: false
   path: /health
   initialDelaySeconds: 15
   periodSeconds: 10
