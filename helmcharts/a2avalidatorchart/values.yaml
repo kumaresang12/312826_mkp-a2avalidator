@@ -7,34 +7,22 @@
 global:
   a2avalidator:
     image: ""
-  config:
-    enable: true
-    PORT: "10000"
-    KEYCLOAK_BASE_URL: ""
-    KEYCLOAK_REALM: ""
-    KEYCLOAK_CLIENT_ID: ""
-    KEYCLOAK_CLIENT_SECRET: ""
-    AZURE_API_VERSION: ""
-    LLM_CONFIG_API: ""
-    SCM_MCP_URL: ""
+  config: {}
+  secrets: {}
 
 deployment:
   # Annotations to add to deployment
   annotations: {}
   replicaCount: 1
-#aiindevops.azurecr.io/aiindevops/development/a2avalidator:sandbox-adodev-1.0.0
 image:
-  registry: ""
   repository: ""
-  name: ""
   tag: ""
-  pullPolicy: IfNotPresent
- # Overrides the image tag whose default is the chart appVersion.
+  pullPolicy: Always
 
 api_base_path: "/a2avalidator(/|$)(.*)"
 
-imagePullSecrets:
-- name: regcred
+env: {}
+
 nameOverride: ""
 fullnameOverride: ""
 
@@ -67,7 +55,7 @@ initcontainersfields:
 ##########Container ENV Values derived from Configmaps and secrets#############
 
 configmapEnvFrom:
-  enabled: true
+  enabled: false
 configmapEnvFromField:
   - configMapName: a2avalidator-env
 
@@ -103,8 +91,8 @@ customVolumes:
 #############Generic Container Values############
 
 Ports:
-- containerPort: 10000
-  protocol: TCP
+  - containerPort: 10000
+    protocol: TCP
 
 #############Generic Pod Values###################
 
@@ -131,17 +119,7 @@ configmap:
   # Annotations to add to the configmap
   annotations: {}
   configmapFromValues:
-    enabled: true
-  configmapContents:
-    PORT: "{{- .Values.global.config.PORT }}"
-    APP_URL: "http://{{ include \"common.fullname\" . }}.{{ default \"default\" .Release.Namespace }}.svc.cluster.local:{{ (index .Values.servicePorts 0).port }}"
-    KEYCLOAK_BASE_URL: "{{- .Values.global.config.KEYCLOAK_BASE_URL }}"
-    KEYCLOAK_REALM: "{{- .Values.global.config.KEYCLOAK_REALM }}"
-    KEYCLOAK_CLIENT_ID: "{{- .Values.global.config.KEYCLOAK_CLIENT_ID }}"
-    KEYCLOAK_CLIENT_SECRET: "{{- .Values.global.config.KEYCLOAK_CLIENT_SECRET }}"
-    AZURE_API_VERSION: "{{- .Values.global.config.AZURE_API_VERSION }}"
-    LLM_CONFIG_API: "{{- .Values.global.config.LLM_CONFIG_API }}"
-    SCM_MCP_URL: "{{- .Values.global.config.SCM_MCP_URL }}"
+    enabled: false
 
 #############RBAC Values###################
 
@@ -154,11 +132,7 @@ automountServiceAccountToken:
 hpa:
   enabled: false
   minReplicas: 1
-  maxReplicas: 10
-  # average total CPU usage per pod (1-100)
-  targetCPUUtilizationPercentage: 80
-  # average memory usage per pod (100Mi-1Gi)
-  # targetMemoryUtilizationPercentage: 80
+  maxReplicas: 5
 
 #####THE BELOW BLOCKS ARE FOR SERVICE.YAML FILES#####
 #Add the extra service ports from here or uncomment##
@@ -166,11 +140,26 @@ hpa:
 service:
   type: ClusterIP
 
+secrets:
+  enabled: false
+
 servicePorts:
   - port: 10000
     targetPort: 10000
     protocol: TCP
     name: "a2avalidator"
+
+livenessProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 30
+  periodSeconds: 20
+
+readinessProbe:
+  enabled: false
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 10
 
 ###########Ingress Values##############
 
