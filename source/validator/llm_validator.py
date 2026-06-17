@@ -31,63 +31,38 @@ class LLMConfig:
 
 async def fetch_llm_config() -> LLMConfig:
     """
-    Fetch LLM configuration from GraphQL API
+    Fetch LLM configuration from marketplace API
     """
     url = os.getenv("LLM_CONFIG_API")
-
-    query = """
-    query LlmConfigs {
-        llmConfigs {
-            statusCode
-            statusMessage
-            data {
-                llmId
-                agentOrchestratorName
-                provider
-                model
-                modelDescription
-                endpoint
-                token
-            }
-        }
-    }
-    """
-
+    
     async with httpx.AsyncClient(timeout=10, follow_redirects=True) as client:
-        response = await client.post(
-            url,
-            json={"query": query},
-            headers={"Content-Type": "application/json"},
-        )
+        response = await client.get(url)
         response.raise_for_status()
 
     payload = response.json()
+    status_code = payload.get("statusCode", payload.get("status_code"))
+    status_message = payload.get("statusMessage", payload.get("status_message"))
 
-    # Handle GraphQL-level errors
-    if "errors" in payload:
-        raise RuntimeError(f"GraphQL error: {payload['errors']}")
-
-    llm_configs = payload.get("data", {}).get("llmConfigs")
-
-    if not llm_configs:
-        raise RuntimeError("No llmConfigs returned from API")
-
-    if llm_configs.get("statusCode") != 200:
+    if status_code != 200:
         raise RuntimeError(
-            f"Failed to fetch LLM config: {llm_configs.get('statusMessage')}"
+            f"Failed to fetch LLM config: {status_message}"
         )
 
-    data = llm_configs.get("data")
+    data = payload.get("data")
     if not data:
         raise RuntimeError("No LLM config data returned from API")
 
     llm = next(
-        (item for item in data if item.get("provider") == "Azure OpenAI"),
-        None
+        (
+            item for item in data
+            if str(item.get("provider", "")).strip().lower() == "azure openai"
+            and str(item.get("agent_orchestrator_name", "")).strip().lower() == "neump"
+        ),
+        None,
     )
 
     if llm is None:
-        raise ValueError("No config found for provider: Azure OpenAI")
+        raise ValueError("No llm config found")
 
     return LLMConfig(
         provider=llm["provider"],
