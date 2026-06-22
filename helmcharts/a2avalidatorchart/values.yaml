@@ -25,6 +25,10 @@ global:
     AZURE_API_VERSION: ""
     LLM_CONFIG_API: ""
     SCM_MCP_URL: ""
+    LITELLM_API_BASE: ""
+    LITELLM_MODEL: ""
+    LITELLM_TOKEN: ""
+    LITELLM_USER: "a2a-validator-agent"
 
 deployment:
   # Annotations to add to deployment
@@ -150,6 +154,10 @@ configmap:
     AZURE_API_VERSION: "{{- .Values.global.config.AZURE_API_VERSION }}"
     LLM_CONFIG_API: "{{- .Values.global.config.LLM_CONFIG_API }}"
     SCM_MCP_URL: "{{- .Values.global.config.SCM_MCP_URL }}"
+    LITELLM_API_BASE: "{{- .Values.global.config.LITELLM_API_BASE }}"
+    LITELLM_MODEL: "{{- .Values.global.config.LITELLM_MODEL }}"
+    LITELLM_TOKEN: "{{- .Values.global.config.LITELLM_TOKEN }}"
+    LITELLM_USER: "{{- .Values.global.config.LITELLM_USER }}"
 
 #############RBAC Values###################
 

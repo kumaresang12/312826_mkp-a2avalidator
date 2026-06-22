@@ -21,5 +21,9 @@ global:
     AZURE_API_VERSION: "###AZURE_OPENAI_API_VERSION###"
     LLM_CONFIG_API: "###LLM_CONFIG_API###"
     SCM_MCP_URL: "###SCM_MCP_URL###"
+    LITELLM_API_BASE: "###LITELLM_API_BASE###"
+    LITELLM_MODEL: "###LITELLM_MODEL###"
+    LITELLM_TOKEN: "###LITELLM_TOKEN###"
+    LITELLM_USER: "###LITELLM_USER###"
   a2avalidator:
     image: "###IMAGE###"

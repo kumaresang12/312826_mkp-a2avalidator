@@ -1,13 +1,10 @@
 # llm_validator.py
 
 import json
-import httpx
 import re
 from dataclasses import dataclass
-from langchain_openai import AzureChatOpenAI
-from langgraph.prebuilt import create_react_agent
 from typing import Any
-from langchain_core.messages import BaseMessage
+from litellm import completion
 
 from .models import A2AComplianceResult, A2ALLMResult, A2ACheck
 
@@ -16,97 +13,34 @@ from dotenv import load_dotenv
 if(os.path.exists(".env")):
     load_dotenv()
 
-from dataclasses import dataclass
-import os
-import httpx
-
 @dataclass
 class LLMConfig:
-    provider: str
     model: str
-    endpoint: str
     token: str
-    api_version: str
+    api_base: str
+    user: str
 
 
-async def fetch_llm_config() -> LLMConfig:
-    """
-    Fetch LLM configuration from GraphQL API
-    """
-    url = f"{os.getenv('APP_URL')}/{os.getenv('LLM_CONFIG_API')}"
+def build_llm_config() -> LLMConfig:
+    model = os.getenv("LITELLM_MODEL")
+    if not model:
+        raise RuntimeError("Missing LITELLM_MODEL in environment")
 
-    query = """
-    query LlmConfigs {
-        llmConfigs {
-            statusCode
-            statusMessage
-            data {
-                llmId
-                agentOrchestratorName
-                provider
-                model
-                modelDescription
-                endpoint
-                token
-            }
-        }
-    }
-    """
+    api_base = os.getenv("LITELLM_API_BASE")
+    if not api_base:
+        raise RuntimeError("Missing LITELLM_API_BASE in environment")
 
-    async with httpx.AsyncClient(timeout=10, follow_redirects=True) as client:
-        response = await client.post(
-            url,
-            json={"query": query},
-            headers={"Content-Type": "application/json"},
-        )
-        response.raise_for_status()
+    token = os.getenv("LITELLM_TOKEN")
+    if not token:
+        raise RuntimeError("Missing LITELLM_TOKEN in environment")
 
-    payload = response.json()
-
-    # Handle GraphQL-level errors
-    if "errors" in payload:
-        raise RuntimeError(f"GraphQL error: {payload['errors']}")
-
-    llm_configs = payload.get("data", {}).get("llmConfigs")
-
-    if not llm_configs:
-        raise RuntimeError("No llmConfigs returned from API")
-
-    if llm_configs.get("statusCode") != 200:
-        raise RuntimeError(
-            f"Failed to fetch LLM config: {llm_configs.get('statusMessage')}"
-        )
-
-    data = llm_configs.get("data")
-    if not data:
-        raise RuntimeError("No LLM config data returned from API")
-
-    llm = next(
-        (item for item in data if item.get("provider") == "Azure OpenAI"),
-        None
-    )
-
-    if llm is None:
-        raise ValueError("No config found for provider: Azure OpenAI")
+    user = os.getenv("LITELLM_USER", "a2a-validator-agent")
 
     return LLMConfig(
-        provider=llm["provider"],
-        model=llm["model"],
-        endpoint=llm["endpoint"],
-        token=llm["token"],
-        api_version=os.getenv("AZURE_API_VERSION", "2024-02-15-preview"),
-    )
-
-def build_llm(config: LLMConfig) -> AzureChatOpenAI:
-    if config.provider != "Azure OpenAI":
-        raise ValueError(f"Unsupported provider: {config.provider}")
-
-    return AzureChatOpenAI(
-        openai_api_key=config.token,
-        openai_api_version=config.api_version,
-        azure_deployment=config.model,
-        azure_endpoint=config.endpoint,
-        temperature=0
+        model=model,
+        token=token,
+        api_base=api_base,
+        user=user,
     )
 
 def build_failure_result(reason: str) -> A2AComplianceResult:
@@ -149,13 +83,7 @@ def extract_text_from_message(msg: Any) -> tuple[str | None, str | None]:
     """
     Returns (role, content) for either LangChain BaseMessage or dict-based messages.
     """
-    # Case 1: LangChain message objects (AIMessage/HumanMessage/SystemMessage)
-    if isinstance(msg, BaseMessage):
-        role = "assistant" if getattr(msg, "type", "") == "ai" else "user"
-        content = getattr(msg, "content", None)
-        return role, content
- 
-    # Case 2: dict-shaped messages (our minimal demo format)
+    # dict-shaped messages
     if isinstance(msg, dict):
         # Support both {"role": "...", "content": "..."} and A2A-like shapes
         role = msg.get("role")
@@ -197,39 +125,35 @@ def extract_json_from_llm(content: str) -> dict:
     raise ValueError("No valid JSON object found in LLM output")
 
 async def invoke_validator_agent(
-    agent,
-    state: dict,
+    config: LLMConfig,
+    messages: list[dict],
     contribution_id: str
 ) -> dict:
     try:
-        return await agent.ainvoke(state)
+        response = completion(
+            model=config.model,
+            messages=messages,
+            api_base=config.api_base,
+            api_key=config.token,
+            user=config.user,
+        )
+        return dict(response)
     except Exception as e:
-        print("Validator agent invocation failed", str(e))
+        print("LiteLLM invocation failed", str(e))
         raise RuntimeError(
-            f"[{contribution_id}] Validator agent invocation failed"
+            f"[{contribution_id}] LiteLLM invocation failed"
         ) from e
 
 def extract_compliance_result(agent_result: dict, contribution_id: str) -> A2AComplianceResult:
-    messages = agent_result.get("messages", [])
-
-    for msg in reversed(messages):
-        role, content = extract_text_from_message(msg)
-
-        if role == "assistant" and content:
-            try:
-                data = extract_json_from_llm(content)
-
-                llm_result = A2ALLMResult(**data)
-                return bind_llm_result_to_compliance(llm_result)
-
-            except Exception as e:
-                return build_failure_result(
-                    "LLM returned invalid, malformed, or non-A2A JSON output"
-                )
-
-    return build_failure_result(
-        "LLM did not return a validation response"
-    )
+    try:
+        content = agent_result["choices"][0]["message"]["content"]
+        data = extract_json_from_llm(content)
+        llm_result = A2ALLMResult(**data)
+        return bind_llm_result_to_compliance(llm_result)
+    except Exception:
+        return build_failure_result(
+            "LLM returned invalid, malformed, or non-A2A JSON output"
+        )
 
 # ----------------------
 # System Prompt
@@ -544,13 +468,7 @@ async def validate_repo_chunks(
     # Initialize agent (SYSTEM ERROR)
     # ----------------------------------
     try:
-        llm_config = await fetch_llm_config()
-        llm = build_llm(llm_config)
-        validator_agent = create_react_agent(
-            model=llm,
-            tools=[],
-            prompt=A2A_SYSTEM_PROMPT
-        )
+        llm_config = build_llm_config()
     except Exception as e:
         raise RuntimeError(
             f"[{contribution_id}] Failed to initialize validator agent"
@@ -577,11 +495,8 @@ async def validate_repo_chunks(
     # ----------------------------------
     # Invoke agent (SYSTEM ERROR)
     # ----------------------------------
-    agent_result = await invoke_validator_agent(
-        validator_agent,
-        state,
-        contribution_id
-    )
+    messages = [{"role": "system", "content": A2A_SYSTEM_PROMPT}, *state["messages"]]
+    agent_result = await invoke_validator_agent(llm_config, messages, contribution_id)
 
     # ----------------------------------
     # Extract result (VALIDATION ERROR)
