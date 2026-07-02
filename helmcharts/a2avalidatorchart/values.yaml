@@ -15,7 +15,7 @@ global:
     AZURE_API_VERSION: ""
     LLM_CONFIG_API: ""
     SCM_MCP_URL: ""
-  secrets:
+  secret:
     KEYCLOAK_CLIENT_ID: ""
     KEYCLOAK_CLIENT_SECRET: ""
 
