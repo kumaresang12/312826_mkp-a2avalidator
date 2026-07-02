@@ -7,8 +7,17 @@
 global:
   a2avalidator:
     image: ""
-  config: {}
-  secrets: {}
+  config:
+    PORT: ""
+    APP_URL: ""
+    KEYCLOAK_BASE_URL: ""
+    KEYCLOAK_REALM: ""
+    AZURE_API_VERSION: ""
+    LLM_CONFIG_API: ""
+    SCM_MCP_URL: ""
+  secrets:
+    KEYCLOAK_CLIENT_ID: ""
+    KEYCLOAK_CLIENT_SECRET: ""
 
 deployment:
   # Annotations to add to deployment
