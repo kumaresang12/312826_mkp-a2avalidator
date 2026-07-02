@@ -17,12 +17,16 @@ immutable: true
 {{- end }}
 {{- end }}
 data:
-  {{- range $key, $value := .Values.env }}
+{{- $secretKeys := keys (.Values.global.secrets | default dict) }}
+
+{{- range $key, $value := .Values.env }}
+  {{- if not (has $key $secretKeys) }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}
-  {{- range $key, $value := .Values.global.config }}
+{{- end }}
+
+{{- range $key, $value := .Values.global.config }}
   {{- if not (kindIs "map" $value) }}
   {{ $key }}: {{ $value | quote }}
-  {{- end }}
   {{- end }}
 {{- end }}
