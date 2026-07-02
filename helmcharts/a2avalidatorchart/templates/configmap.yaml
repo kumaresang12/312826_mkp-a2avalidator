@@ -21,13 +21,13 @@ data:
 
 {{- range $key, $value := .Values.env }}
   {{- if not (has $key $secretKeys) }}
-  {{ $key }}: {{ $value | quote }}
+  {{ $key }}: {{ tpl ($value | toString) $ | quote }}
   {{- end }}
 {{- end }}
 
 {{- range $key, $value := .Values.global.config }}
   {{- if not (kindIs "map" $value) }}
-  {{ $key }}: {{ $value | quote }}
+  {{ $key }}: {{ $value | toString | quote }}
   {{- end }}
 {{- end }}
 {{- end }}
