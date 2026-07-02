@@ -8,8 +8,6 @@ global:
   a2avalidator:
     image: ""
   config:
-    PORT: ""
-    APP_URL: ""
     KEYCLOAK_BASE_URL: ""
     KEYCLOAK_REALM: ""
     AZURE_API_VERSION: ""
