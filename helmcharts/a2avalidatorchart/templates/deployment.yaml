@@ -66,10 +66,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ include "common.configmapName" . }}
-            {{- if .Values.global.secrets }}
             - secretRef:
                 name: {{ include "common.fullname" . }}-secrets
-            {{- end }}
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
             httpGet:
