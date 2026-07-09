@@ -68,6 +68,8 @@ spec:
               name: {{ $value.configMapName }}
               {{- end }}
             {{- end }}
+          - secretRef:
+              name: a2avalidator-secrets
           volumeMounts:
           {{- /* 
              Mention the required default volume mounts here,please refer to the below snippet 
