@@ -4,6 +4,7 @@ httpx==0.28.1
 langchain_core==1.2.6
 langchain_mcp_adapters==0.2.1
 langchain_openai==1.1.6
+litellm==1.80.0
 langgraph==1.0.5
 pydantic==2.12.5
 python-dotenv==1.2.1
