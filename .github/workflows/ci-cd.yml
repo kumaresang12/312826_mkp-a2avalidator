@@ -87,7 +87,6 @@ jobs:
       # Secrets as JSON — keys are Helm value paths
       values_secrets: |-
         {
-          "global.config.AZURE_API_VERSION": "${{ secrets.AZURE_API_VERSION }}",
           "global.config.SCM_MCP_URL": "${{ secrets.SCM_MCP_URL }}",
           "global.config.LLM_CONFIG_API": "${{ secrets.LLM_CONFIG_API }}"
         }
