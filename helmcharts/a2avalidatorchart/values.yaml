@@ -137,7 +137,6 @@ configmap:
     APP_URL: "http://{{ include \"common.fullname\" . }}.{{ default \"default\" .Release.Namespace }}.svc.cluster.local:{{ (index .Values.servicePorts 0).port }}"
     KEYCLOAK_BASE_URL: "{{- .Values.global.config.KEYCLOAK_BASE_URL }}"
     KEYCLOAK_REALM: "{{- .Values.global.config.KEYCLOAK_REALM }}"
-    AZURE_API_VERSION: "{{- .Values.global.config.AZURE_API_VERSION }}"
     LLM_CONFIG_API: "{{- .Values.global.config.LLM_CONFIG_API }}"
     SCM_MCP_URL: "{{- .Values.global.config.SCM_MCP_URL }}"
 
