@@ -179,6 +179,9 @@ readinessProbe:
   initialDelaySeconds: 15
   periodSeconds: 10
 
+networkpolicy:
+  create: false
+
 ###########Ingress Values##############
 
 ingress:
