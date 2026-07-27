@@ -14,8 +14,6 @@ values:
 
   # -- From GitHub Secrets -------------------------------------------------------
   AZURE_API_VERSION:      "secret://MKP_AZURE_API_VERSION"
-  SCM_MCP_URL:            "secret://MKP_SCM_MCP_URL"
-  LLM_CONFIG_API:         "secret://MKP_LLM_CONFIG_API"
 
   # -- From workflow environment -------------------------------------------------
   ENVIRONMENT: "env://ENVIRONMENT"
