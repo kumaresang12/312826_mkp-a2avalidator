@@ -1,3 +1,4 @@
+{{- if .Values.pdb.enabled }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -9,3 +10,4 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: a2avalidator
+{{- end }}
