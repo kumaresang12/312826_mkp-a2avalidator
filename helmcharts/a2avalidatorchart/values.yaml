@@ -182,6 +182,12 @@ readinessProbe:
 networkpolicy:
   create: false
 
+############PodDisruptionBudget Values##############
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
 ###########Ingress Values##############
 
 ingress:
