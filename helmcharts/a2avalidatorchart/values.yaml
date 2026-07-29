@@ -136,7 +136,7 @@ configmap:
     KEYCLOAK_REALM: "{{- .Values.env.KEYCLOAK_REALM }}"
     AZURE_API_VERSION: "{{- .Values.env.AZURE_API_VERSION }}"
     LLM_CONFIG_API: "http://neumpapi.{{ default .Release.Namespace }}.svc.cluster.local:8030/llmconfig"
-    SCM_MCP_URL: "http://mcpscm.{{ default .Release.Namespace }}.svc.cluster.local:8002/scm"
+    SCM_MCP_URL: "http://scm-mcp.{{ default .Release.Namespace }}.svc.cluster.local:8002/scm"
 
 #############RBAC Values###################
 
