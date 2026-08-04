@@ -36,17 +36,19 @@ spec:
           {{- tpl (toYaml . | nindent 6) $ }}
         {{- end }}
       {{- end }}
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
       {{- if .Values.automountServiceAccountToken }}
       automountServiceAccountToken: {{ .Values.automountServiceAccountToken.enabled }}
       {{- end }}
       containers:
         - name: {{ .Chart.Name }}
+          {{- if and .Values.image.repository .Values.image.tag }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          {{- else if .Values.global.a2avalidator.image }}
           image: "{{ .Values.global.a2avalidator.image }}"
-          imagePullPolicy: {{ default "IfNotPresent" .Values.image.pullPolicy }}
+          {{- else }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          {{- end }}
+          imagePullPolicy: {{ .Values.image.pullPolicy | default "Always" }}
           ports:
           {{- with .Values.Ports }}
               {{- toYaml . | nindent 10 }}
@@ -62,14 +64,26 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           envFrom:
-            {{- if .Values.configmapEnvFrom.enabled }}
-              {{- range $value := .Values.configmapEnvFromField }}
-          - configMapRef:
-              name: {{ $value.configMapName }}
-              {{- end }}
-            {{- end }}
-          - secretRef:
-              name: a2avalidator-secrets
+            - configMapRef:
+                name: {{ include "common.configmapName" . }}
+            - secretRef:
+                name: {{ include "common.fullname" . }}-secrets
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.livenessProbe.path }}
+              port: {{ (index .Values.servicePorts 0).port }}
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.readinessProbe.path }}
+              port: {{ (index .Values.servicePorts 0).port }}
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+          {{- end }}
           volumeMounts:
           {{- /* 
              Mention the required default volume mounts here,please refer to the below snippet 
