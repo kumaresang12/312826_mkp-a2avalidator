@@ -10,7 +10,8 @@ COPY validator ./validator
 COPY requirements.txt .
 
 # Install deps for compilation
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.txt
 
 # Compile to optimized bytecode
 RUN python -O -m compileall -b .
@@ -29,12 +30,14 @@ WORKDIR /app
 
 # System deps required at runtime
 RUN apt-get update -y \
-    && apt-get install -y git curl \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends git curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python deps
 COPY --from=builder /build/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.txt
 
 # Runtime temp directory
 RUN mkdir -p /tmp/repos
